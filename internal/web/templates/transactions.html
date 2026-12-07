@@ -1,0 +1,130 @@
+{{define "content"}}
+<div class="page-head">
+  <h1>Daftar Transaksi</h1>
+  <form method="get" action="/transactions" class="inline-form">
+    <input type="month" name="month" value="{{.Filter.Month}}" aria-label="Filter bulan">
+    <select name="category_id" aria-label="Filter kategori">
+      <option value="0">Semua Kategori</option>
+      {{range .Categories}}
+      <option value="{{.ID}}"{{if eq $.Filter.CategoryID .ID}} selected{{end}}>{{.Name}} ({{dirLabel .Direction}})</option>
+      {{end}}
+    </select>
+    <select name="account_id" aria-label="Filter akun">
+      <option value="0">Semua Akun</option>
+      {{range .Accounts}}
+      <option value="{{.ID}}"{{if eq $.Filter.AccountID .ID}} selected{{end}}>{{.Name}}</option>
+      {{end}}
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <h2>Tambah Transaksi</h2>
+    <form method="post" action="/transactions/create" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <div>
+        <label for="tx-name">Nama</label>
+        <input id="tx-name" type="text" name="name" required>
+      </div>
+      <div>
+        <label for="tx-amount">Nominal (Rp)</label>
+        <input id="tx-amount" type="number" name="amount" min="1" required>
+      </div>
+      <div>
+        <label for="tx-cat">Kategori</label>
+        <select id="tx-cat" name="category_id" required>
+          {{range .Categories}}
+          <option value="{{.ID}}">{{.Name}} ({{dirLabel .Direction}})</option>
+          {{end}}
+        </select>
+      </div>
+      <div>
+        <label for="tx-acc">Akun</label>
+        <select id="tx-acc" name="account_id" required>
+          {{range .Accounts}}
+          <option value="{{.ID}}"{{if .IsDefault}} selected{{end}}>{{.Name}}</option>
+          {{end}}
+        </select>
+      </div>
+      <div>
+        <label for="tx-date">Tanggal</label>
+        <input id="tx-date" type="date" name="date" value="{{.Today}}" required>
+      </div>
+      <div>
+        <button type="submit" class="btn-full">Simpan</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Riwayat Transaksi</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Nama</th>
+            <th>Kategori</th>
+            <th>Akun</th>
+            <th class="num">Nominal</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Rows}}
+          <tr>
+            <td>{{dateOnly .OccurredAt}}</td>
+            <td>
+              <strong>{{.Name}}</strong>
+              <details>
+                <summary>Edit</summary>
+                <form method="post" action="/transactions/update" class="edit-box form-grid">
+                  <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                  <input type="hidden" name="id" value="{{.ID}}">
+                  <div><label>Nama</label><input type="text" name="name" value="{{.Name}}" required></div>
+                  <div><label>Nominal</label><input type="number" name="amount" min="1" value="{{.Amount}}" required></div>
+                  <div>
+                    <label>Kategori</label>
+                    <select name="category_id" required>
+                      {{$cid := .CategoryID}}
+                      {{range $.Categories}}
+                      <option value="{{.ID}}"{{if eq $cid .ID}} selected{{end}}>{{.Name}} ({{dirLabel .Direction}})</option>
+                      {{end}}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Akun</label>
+                    <select name="account_id" required>
+                      {{$aid := .AccountID}}
+                      {{range $.Accounts}}
+                      <option value="{{.ID}}"{{if eq $aid .ID}} selected{{end}}>{{.Name}}</option>
+                      {{end}}
+                    </select>
+                  </div>
+                  <div><label>Tanggal</label><input type="date" name="date" value="{{dateOnly .OccurredAt}}" required></div>
+                  <div><button type="submit" class="btn-sm">Perbarui</button></div>
+                </form>
+              </details>
+            </td>
+            <td><span class="badge badge-{{.Direction}}">{{.CategoryName}}</span></td>
+            <td>{{.AccountName}}</td>
+            <td class="num">{{rupiah .Amount}}</td>
+            <td>
+              <form method="post" action="/transactions/delete">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="id" value="{{.ID}}">
+                <button type="submit" class="btn-danger btn-sm">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="6" class="muted">Tidak ada transaksi sesuai filter.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{{end}}

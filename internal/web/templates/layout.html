@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} — My Keuangan</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">My Keuangan</div>
+        <div class="brand-sub">Dashboard Pribadi</div>
+      </div>
+      <nav class="nav-list" aria-label="Menu utama">
+        <a class="nav-link{{if eq .ActiveNav "dashboard"}} active{{end}}" href="/">Dashboard</a>
+        <a class="nav-link{{if eq .ActiveNav "transactions"}} active{{end}}" href="/transactions">Transaksi</a>
+        <a class="nav-link{{if eq .ActiveNav "accounts"}} active{{end}}" href="/accounts">Akun</a>
+        <a class="nav-link{{if eq .ActiveNav "categories"}} active{{end}}" href="/categories">Kategori</a>
+        <a class="nav-link{{if eq .ActiveNav "recurring"}} active{{end}}" href="/recurring">Pengeluaran Tetap</a>
+        <a class="nav-link{{if eq .ActiveNav "loans"}} active{{end}}" href="/loans">Pinjaman</a>
+      </nav>
+      <div class="sidebar-foot">
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <button type="submit" class="btn-ghost btn-full">Keluar</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main-area">
+      {{if .FlashOK}}
+      <div class="alert alert-ok" role="status">{{.FlashOK}}</div>
+      {{end}}
+      {{if .FlashErr}}
+      <div class="alert alert-err" role="alert">{{.FlashErr}}</div>
+      {{end}}
+      {{template "content" .}}
+    </main>
+  </div>
+</body>
+</html>

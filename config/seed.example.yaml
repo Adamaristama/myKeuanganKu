@@ -1,0 +1,58 @@
+accounts:
+  - name: Tunai
+    default: true
+  - name: BCA
+  - name: E-Wallet
+
+categories:
+  masuk:
+    - name: Gaji
+      aliases: [salary, honor]
+      monthly_budget:
+      color:
+    - name: Usaha
+      aliases: [bisnis, proyek, freelance]
+      monthly_budget:
+      color:
+    - name: Pemasukan Lainnya
+      aliases: [masuk lainnya, bonus]
+      monthly_budget:
+      color:
+  keluar:
+    - name: Makan
+      aliases: [makanan, kopi, jajan, kuliner]
+      monthly_budget:
+      color:
+    - name: Transport
+      aliases: [transportasi, bensin, parkir, ojol]
+      monthly_budget:
+      color:
+    - name: Langganan
+      aliases: [wifi, internet, listrik, pulsa]
+      monthly_budget:
+      color:
+    - name: Belanja
+      aliases: [groceries, minimarket]
+      monthly_budget:
+      color:
+    - name: Kesehatan
+      aliases: [obat, dokter, apotek]
+      monthly_budget:
+      color:
+    - name: Rumah Tangga
+      aliases: [rumah, kebersihan]
+      monthly_budget:
+      color:
+    - name: Pengeluaran Lainnya
+      aliases: [keluar lainnya]
+      monthly_budget:
+      color:
+  tabungan_investasi:
+    - name: Tabungan
+      aliases: [nabung, dana darurat]
+      monthly_budget:
+      color:
+    - name: Investasi
+      aliases: [reksadana, saham, emas, obligasi]
+      monthly_budget:
+      color:

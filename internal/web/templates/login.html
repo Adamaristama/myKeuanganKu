@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — My Keuangan</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="card auth-wrap">
+      <h1>My Keuangan</h1>
+      <p class="muted">Masukkan kata sandi dashboard.</p>
+      {{if .Error}}
+      <div class="error" role="alert">{{.Error}}</div>
+      {{end}}
+      <form method="post" action="/login">
+        <label for="password">Kata Sandi</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+        <button type="submit" class="btn-full">Masuk</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

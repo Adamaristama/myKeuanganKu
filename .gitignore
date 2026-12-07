@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.*
+*.env
+.envrc
+!.env.example
+
+# Google service account & credentials
+*service-account*.json
+*service_account*.json
+*-credentials.json
+credentials.json
+credentials/*.json
+token.json
+client_secret*.json
+
+# Local seed config (only *.example.yaml is tracked)
+config/*.yaml
+!config/*.example.yaml
+
+# SQLite databases & WAL files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+
+# Logs
+*.log
+
+# Build artifacts
+bin/
+
+# Local UI design references (third-party images)
+referensi desain/
+
+# Internal project planning & workflow docs (kept local)
+docs/
+
+

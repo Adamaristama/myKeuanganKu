@@ -1,0 +1,94 @@
+{{define "content"}}
+<div class="page-head">
+  <h1>Kelola Kategori</h1>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <h2>Tambah Kategori</h2>
+    <form method="post" action="/categories/create" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <div>
+        <label for="cat-name">Nama Kategori</label>
+        <input id="cat-name" type="text" name="name" required>
+      </div>
+      <div>
+        <label for="cat-dir">Arah</label>
+        <select id="cat-dir" name="direction" required>
+          <option value="keluar">Pengeluaran</option>
+          <option value="masuk">Pemasukan</option>
+          <option value="tabungan_investasi">Tabungan &amp; Investasi</option>
+        </select>
+      </div>
+      <div>
+        <label for="cat-budget">Budget Bulanan (opsional)</label>
+        <input id="cat-budget" type="number" name="monthly_budget" min="0" placeholder="Kosongkan jika tidak ada">
+      </div>
+      <div>
+        <label for="cat-color">Warna Hex (opsional)</label>
+        <input id="cat-color" type="text" name="color" placeholder="#4f46e5" pattern="^#[0-9a-fA-F]{6}$">
+      </div>
+      <div>
+        <button type="submit" class="btn-full">Tambah</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Daftar Kategori</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kategori</th>
+            <th>Arah</th>
+            <th class="num">Budget Bulanan</th>
+            <th>Warna</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Categories}}
+          <tr>
+            <td>
+              <strong>{{.Name}}</strong>
+              <details>
+                <summary>Edit</summary>
+                <form method="post" action="/categories/update" class="edit-box form-grid">
+                  <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                  <input type="hidden" name="id" value="{{.ID}}">
+                  <div><label>Nama</label><input type="text" name="name" value="{{.Name}}" required></div>
+                  <div>
+                    <label>Arah</label>
+                    <select name="direction" required>
+                      <option value="keluar"{{if eq .Direction "keluar"}} selected{{end}}>Pengeluaran</option>
+                      <option value="masuk"{{if eq .Direction "masuk"}} selected{{end}}>Pemasukan</option>
+                      <option value="tabungan_investasi"{{if eq .Direction "tabungan_investasi"}} selected{{end}}>Tabungan &amp; Investasi</option>
+                    </select>
+                  </div>
+                  <div><label>Budget</label><input type="number" name="monthly_budget" min="0" value="{{if .MonthlyBudget}}{{.MonthlyBudget}}{{end}}"></div>
+                  <div><label>Warna Hex</label><input type="text" name="color" value="{{.Color}}" placeholder="#4f46e5"></div>
+                  <div><button type="submit" class="btn-sm">Simpan</button></div>
+                </form>
+              </details>
+            </td>
+            <td><span class="badge badge-{{.Direction}}">{{dirLabel .Direction}}</span></td>
+            <td class="num">{{if .MonthlyBudget}}{{rupiahPtr .MonthlyBudget}}{{else}}—{{end}}</td>
+            <td>{{if .Color}}{{swatch .Color}} {{.Color}}{{else}}—{{end}}</td>
+            <td>
+              <form method="post" action="/categories/delete">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="id" value="{{.ID}}">
+                <button type="submit" class="btn-danger btn-sm">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="5" class="muted">Belum ada kategori.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{{end}}

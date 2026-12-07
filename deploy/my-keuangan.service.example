@@ -1,0 +1,20 @@
+[Unit]
+Description=My Keuangan — Bot Pencatat Keuangan Pribadi & Dashboard
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mykeuangan
+Group=mykeuangan
+WorkingDirectory=/opt/my-keuangan
+Environment=TZ=Asia/Jakarta
+EnvironmentFile=/opt/my-keuangan/.env
+ExecStart=/opt/my-keuangan/my-keuangan
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

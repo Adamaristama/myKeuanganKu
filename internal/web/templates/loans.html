@@ -1,0 +1,117 @@
+{{define "content"}}
+<div class="page-head">
+  <h1>Kelola Pinjaman</h1>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <h2>Tambah Pinjaman</h2>
+    <form method="post" action="/loans/create" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <div><label>Nama Peminjam</label><input type="text" name="borrower_name" required></div>
+      <div><label>Nominal (Rp)</label><input type="number" name="principal_amount" min="1" required></div>
+      <div><label>Tanggal Penagihan</label><input type="date" name="due_date" value="{{.Today}}" required></div>
+      <div><label>Catatan</label><input type="text" name="note"></div>
+      <div><button type="submit" class="btn-full">Tambah</button></div>
+    </form>
+  </section>
+
+  {{range .Loans}}
+  <section class="card">
+    <div class="page-head">
+      <div>
+        <h2>{{.BorrowerName}} {{if eq .Status "paid"}}<span class="badge badge-masuk">Lunas</span>{{else}}<span class="badge badge-keluar">Belum Lunas</span>{{end}}</h2>
+        <div class="muted">Jatuh tempo: {{.DueDate}}{{if .Note}} · {{.Note}}{{end}}</div>
+      </div>
+      <div class="actions-cell">
+        <form method="post" action="/loans/delete">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <button type="submit" class="btn-danger btn-sm">Hapus Pinjaman</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">Nominal Pinjaman</th>
+            <th class="num">Total Dibayar</th>
+            <th class="num">Sisa Pinjaman</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">{{rupiah .PrincipalAmount}}</td>
+            <td class="num">{{rupiah .TotalPaid}}</td>
+            <td class="num"><strong>{{rupiah .Remaining}}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    {{if gt .Remaining 0}}
+    <form method="post" action="/loans/pay" class="edit-box form-grid">
+      <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+      <input type="hidden" name="loan_id" value="{{.ID}}">
+      <div><label>Bayar Nominal (maks {{.Remaining}})</label><input type="number" name="amount" min="1" max="{{.Remaining}}" required></div>
+      <div><label>Tanggal Bayar</label><input type="date" name="paid_at" value="{{$.Today}}" required></div>
+      <div><label>Catatan</label><input type="text" name="note"></div>
+      <div><button type="submit" class="btn-sm">Catat Pembayaran</button></div>
+    </form>
+    {{end}}
+
+    <details>
+      <summary>Edit Pinjaman</summary>
+      <form method="post" action="/loans/update" class="edit-box form-grid">
+        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <div><label>Peminjam</label><input type="text" name="borrower_name" value="{{.BorrowerName}}" required></div>
+        <div><label>Nominal</label><input type="number" name="principal_amount" min="1" value="{{.PrincipalAmount}}" required></div>
+        <div><label>Tanggal Penagihan</label><input type="date" name="due_date" value="{{.DueDate}}" required></div>
+        <div><label>Catatan</label><input type="text" name="note" value="{{.Note}}"></div>
+        <div><button type="submit" class="btn-sm">Simpan</button></div>
+      </form>
+    </details>
+
+    {{$pays := index $.Payments .ID}}
+    {{if $pays}}
+    <div class="edit-box">
+      <h3>Riwayat Pembayaran</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Catatan</th>
+              <th class="num">Nominal</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range $pays}}
+            <tr>
+              <td>{{.PaidAt}}</td>
+              <td>{{if .Note}}{{.Note}}{{else}}—{{end}}</td>
+              <td class="num">{{rupiah .Amount}}</td>
+              <td>
+                <form method="post" action="/loans/payment/delete">
+                  <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                  <input type="hidden" name="payment_id" value="{{.ID}}">
+                  <button type="submit" class="btn-danger btn-sm">Hapus</button>
+                </form>
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{end}}
+  </section>
+  {{else}}
+  <section class="card muted">Belum ada catatan pinjaman.</section>
+  {{end}}
+</div>
+{{end}}

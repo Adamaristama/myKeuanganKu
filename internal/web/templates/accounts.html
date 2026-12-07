@@ -1,0 +1,76 @@
+{{define "content"}}
+<div class="page-head">
+  <h1>Kelola Akun</h1>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <h2>Tambah Akun</h2>
+    <form method="post" action="/accounts/create" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <div>
+        <label for="acc-name">Nama Akun</label>
+        <input id="acc-name" type="text" name="name" required>
+      </div>
+      <div>
+        <label><input type="checkbox" name="is_default" value="1"> Jadikan akun default</label>
+      </div>
+      <div>
+        <button type="submit">Tambah</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Daftar Akun</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Akun</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Accounts}}
+          <tr>
+            <td>
+              <strong>{{.Name}}</strong>
+              <details>
+                <summary>Ubah Nama</summary>
+                <form method="post" action="/accounts/update" class="edit-box inline-form">
+                  <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                  <input type="hidden" name="id" value="{{.ID}}">
+                  <input type="text" name="name" value="{{.Name}}" required>
+                  <button type="submit" class="btn-sm">Simpan</button>
+                </form>
+              </details>
+            </td>
+            <td>{{if .IsDefault}}<span class="badge badge-masuk">Default</span>{{else}}<span class="muted">Sekunder</span>{{end}}</td>
+            <td class="actions-cell">
+              {{if not .IsDefault}}
+              <form method="post" action="/accounts/default">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="id" value="{{.ID}}">
+                <button type="submit" class="btn-sm">Jadikan Default</button>
+              </form>
+              <form method="post" action="/accounts/delete">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="id" value="{{.ID}}">
+                <button type="submit" class="btn-danger btn-sm">Hapus</button>
+              </form>
+              {{else}}
+              <span class="muted">Aktif sebagai default</span>
+              {{end}}
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="3" class="muted">Belum ada akun.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{{end}}

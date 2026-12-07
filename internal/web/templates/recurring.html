@@ -1,0 +1,109 @@
+{{define "content"}}
+<div class="page-head">
+  <h1>Kelola Pengeluaran Tetap</h1>
+</div>
+
+<div class="stack">
+  <section class="card">
+    <h2>Tambah Pengeluaran Tetap</h2>
+    <form method="post" action="/recurring/create" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <div><label>Nama</label><input type="text" name="name" required></div>
+      <div><label>Nominal (Rp)</label><input type="number" name="amount" min="1" required></div>
+      <div>
+        <label>Kategori (Pengeluaran)</label>
+        <select name="category_id" required>
+          {{range .Categories}}
+          {{if eq .Direction "keluar"}}
+          <option value="{{.ID}}">{{.Name}}</option>
+          {{end}}
+          {{end}}
+        </select>
+      </div>
+      <div>
+        <label>Akun</label>
+        <select name="account_id" required>
+          {{range .Accounts}}
+          <option value="{{.ID}}"{{if .IsDefault}} selected{{end}}>{{.Name}}</option>
+          {{end}}
+        </select>
+      </div>
+      <div><label>Tanggal Jatuh Tempo (1-31)</label><input type="number" name="due_day" min="1" max="31" required></div>
+      <div><label><input type="checkbox" name="is_active" value="1" checked> Aktif</label></div>
+      <div><button type="submit" class="btn-full">Tambah</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Daftar Pengeluaran Tetap</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Kategori &amp; Akun</th>
+            <th>Tanggal</th>
+            <th class="num">Nominal</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Rows}}
+          <tr>
+            <td>
+              <strong>{{.Name}}</strong> <span class="muted">(#{{.ID}})</span>
+              <details>
+                <summary>Edit</summary>
+                <form method="post" action="/recurring/update" class="edit-box form-grid">
+                  <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                  <input type="hidden" name="id" value="{{.ID}}">
+                  <div><label>Nama</label><input type="text" name="name" value="{{.Name}}" required></div>
+                  <div><label>Nominal</label><input type="number" name="amount" min="1" value="{{.Amount}}" required></div>
+                  <div>
+                    <label>Kategori</label>
+                    <select name="category_id" required>
+                      {{$cid := .CategoryID}}
+                      {{range $.Categories}}
+                      {{if eq .Direction "keluar"}}
+                      <option value="{{.ID}}"{{if eq $cid .ID}} selected{{end}}>{{.Name}}</option>
+                      {{end}}
+                      {{end}}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Akun</label>
+                    <select name="account_id" required>
+                      {{$aid := .AccountID}}
+                      {{range $.Accounts}}
+                      <option value="{{.ID}}"{{if eq $aid .ID}} selected{{end}}>{{.Name}}</option>
+                      {{end}}
+                    </select>
+                  </div>
+                  <div><label>Tanggal (1-31)</label><input type="number" name="due_day" min="1" max="31" value="{{.DueDay}}" required></div>
+                  <div><label><input type="checkbox" name="is_active" value="1"{{if .IsActive}} checked{{end}}> Aktif</label></div>
+                  <div><button type="submit" class="btn-sm">Simpan</button></div>
+                </form>
+              </details>
+            </td>
+            <td>{{.CategoryName}} · {{.AccountName}}</td>
+            <td>Tgl {{.DueDay}}</td>
+            <td class="num">{{rupiah .Amount}}</td>
+            <td>{{if .IsActive}}<span class="badge badge-masuk">Aktif</span>{{else}}<span class="badge badge-neutral">Nonaktif</span>{{end}}</td>
+            <td>
+              <form method="post" action="/recurring/delete">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="hidden" name="id" value="{{.ID}}">
+                <button type="submit" class="btn-danger btn-sm">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="6" class="muted">Belum ada pengeluaran tetap.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{{end}}

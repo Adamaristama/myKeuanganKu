@@ -1,0 +1,177 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Dashboard Bulanan</h1>
+    <div class="muted">Periode {{.Data.PeriodYM}}</div>
+  </div>
+  <form method="get" action="/" class="inline-form">
+    <label for="month-picker">Bulan</label>
+    <input id="month-picker" type="month" name="month" value="{{.Data.PeriodYM}}">
+    <button type="submit">Tampilkan</button>
+  </form>
+</div>
+
+<div class="stack">
+  <!-- (a) 4 Kartu Ringkasan -->
+  <section class="kpi-grid" aria-label="Ringkasan bulanan">
+    <div class="kpi-card kpi-in">
+      <div class="kpi-label">Total Pemasukan</div>
+      <div class="kpi-value">{{rupiah .Data.Summary.TotalIn}}</div>
+    </div>
+    <div class="kpi-card kpi-out">
+      <div class="kpi-label">Total Pengeluaran</div>
+      <div class="kpi-value">{{rupiah .Data.Summary.TotalOut}}</div>
+    </div>
+    <div class="kpi-card kpi-save">
+      <div class="kpi-label">Total Tabungan &amp; Investasi</div>
+      <div class="kpi-value">{{rupiah .Data.Summary.TotalSavings}}</div>
+    </div>
+    <div class="kpi-card kpi-rem">
+      <div class="kpi-label">Sisa Pendapatan</div>
+      <div class="kpi-value">{{rupiah .Data.Summary.Remaining}}</div>
+    </div>
+  </section>
+
+  <!-- (b) Grafik Garis Transaksi Harian -->
+  <section class="card">
+    <h2>Transaksi Harian per Arah</h2>
+    {{.DailyLineSVG}}
+  </section>
+
+  <!-- (c) Column Chart per Akun -->
+  <section class="card">
+    <h2>Pemasukan vs Pengeluaran per Akun</h2>
+    {{.AccountColumnSVG}}
+  </section>
+
+  <!-- (d) & (e) Pie Chart Pengeluaran & Pemasukan -->
+  <section class="grid-2">
+    <div class="card">
+      <h2>Pengeluaran per Kategori</h2>
+      <div class="donut-wrap">
+        {{.ExpensePieSVG}}
+        <ul class="legend-list">
+          {{range $i, $s := .Data.ExpenseByCategory}}
+          <li class="legend-item">
+            <span class="legend-name">{{swatch (chartColor $s.Color $i)}} {{$s.Name}}</span>
+            <span>{{rupiah $s.Total}} ({{pct $s.Percent}})</span>
+          </li>
+          {{else}}
+          <li class="muted">Belum ada pengeluaran bulan ini.</li>
+          {{end}}
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pemasukan per Kategori</h2>
+      <div class="donut-wrap">
+        {{.IncomePieSVG}}
+        <ul class="legend-list">
+          {{range $i, $s := .Data.IncomeByCategory}}
+          <li class="legend-item">
+            <span class="legend-name">{{swatch (chartColor $s.Color $i)}} {{$s.Name}}</span>
+            <span>{{rupiah $s.Total}} ({{pct $s.Percent}})</span>
+          </li>
+          {{else}}
+          <li class="muted">Belum ada pemasukan bulan ini.</li>
+          {{end}}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- (f) Tabel Budget vs Realisasi -->
+  <section class="card">
+    <h2>Budget vs Realisasi per Kategori</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kategori</th>
+            <th>Arah</th>
+            <th class="num">Budget</th>
+            <th class="num">Realisasi</th>
+            <th class="num">Sisa</th>
+            <th class="num">%</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Data.BudgetRows}}
+          <tr>
+            <td>{{if .Color}}{{swatch .Color}} {{end}}{{.Name}}</td>
+            <td><span class="badge badge-{{.Direction}}">{{dirLabel .Direction}}</span></td>
+            <td class="num">{{if .MonthlyBudget}}{{rupiahPtr .MonthlyBudget}}{{else}}—{{end}}</td>
+            <td class="num">{{rupiah .Actual}}</td>
+            <td class="num">{{if .Remaining}}{{rupiahPtr .Remaining}}{{else}}—{{end}}</td>
+            <td class="num">
+              {{if .Percent}}
+              <progress max="100" value="{{clampPct .Percent}}"></progress>
+              <span>{{pctPtr .Percent}}</span>
+              {{else}}—{{end}}
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="6" class="muted">Belum ada kategori.</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- (g) Pinjaman Belum Lunas & (h) Pengeluaran Tetap Jatuh Tempo -->
+  <section class="grid-2">
+    <div class="card">
+      <h2>Pinjaman Belum Lunas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Peminjam</th>
+              <th>Tanggal Tagih</th>
+              <th class="num">Sisa Pinjaman</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Data.OpenLoans}}
+            <tr>
+              <td><strong>{{.BorrowerName}}</strong>{{if .Note}}<div class="muted">{{.Note}}</div>{{end}}</td>
+              <td>{{.DueDate}}</td>
+              <td class="num">{{rupiah .Remaining}}</td>
+            </tr>
+            {{else}}
+            <tr><td colspan="3" class="muted">Tidak ada pinjaman belum lunas.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pengeluaran Tetap Jatuh Tempo</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Jatuh Tempo</th>
+              <th class="num">Nominal</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Data.ActiveRecurring}}
+            <tr>
+              <td><strong>{{.Name}}</strong><div class="muted">{{.CategoryName}} · {{.AccountName}}</div></td>
+              <td>{{.ActualDueDate}}</td>
+              <td class="num">{{rupiah .Amount}}</td>
+              <td><span class="badge badge-neutral">{{statusLabel .Status}}</span></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="4" class="muted">Belum ada pengeluaran tetap aktif.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{{end}}
